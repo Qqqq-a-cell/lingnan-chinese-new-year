@@ -16,7 +16,7 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 const host=document.querySelector('#scene');const scene=new THREE.Scene();scene.background=new THREE.Color(0x081727);
 const camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,500);camera.position.set(0,8,27);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;host.appendChild(renderer.domElement);
-const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,7,-28);controls.enableDamping=true;controls.dampingFactor=.055;controls.minDistance=12;controls.maxDistance=54;controls.minPolarAngle=.65;controls.maxPolarAngle=1.48;controls.maxAzimuthAngle=1.05;controls.minAzimuthAngle=-1.05;controls.autoRotate=false;
+const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,7,-28);controls.enableDamping=true;controls.dampingFactor=.055;controls.minDistance=12;controls.maxDistance=68;controls.minPolarAngle=.65;controls.maxPolarAngle=1.48;controls.maxAzimuthAngle=1.55;controls.minAzimuthAngle=-1.55;controls.autoRotate=false;
 scene.add(new THREE.HemisphereLight(0x9bbbd8,0x201a19,1.3));const key=new THREE.DirectionalLight(0xffd0a0,2.0);key.position.set(-15,28,15);key.castShadow=true;key.shadow.mapSize.set(1024,1024);scene.add(key);
 const warm=new THREE.PointLight(0xffa65c,55,55);warm.position.set(0,8,4);scene.add(warm);
 // Photographic background plate: remains distant while foreground objects are genuinely 3D.
@@ -31,6 +31,50 @@ function box(w,h,d,x,y,z,m){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),
 box(54,.8,5,0,-.25,1,stone);box(54,.22,.24,0,.28,-1.4,gold);for(let x=-26;x<=26;x+=4){box(.13,1.1,.13,x,.85,-1.2,wood);box(3.9,.1,.12,x+1.9,1.25,-1.2,wood)}
 // A detailed small fishing boat in the foreground
 const boat=new THREE.Group();boat.position.set(-9,-.15,9);boat.rotation.y=-.22;scene.add(boat);const hull=new THREE.Mesh(new THREE.CapsuleGeometry(.8,6,6,16),wood);hull.rotation.z=Math.PI/2;hull.scale.set(.55,.55,1);hull.position.y=.1;boat.add(hull);const rim=new THREE.Mesh(new THREE.BoxGeometry(7.5,.2,1.6),red);rim.position.y=.55;boat.add(rim);const cabin=new THREE.Mesh(new THREE.BoxGeometry(2.1,1.35,1.5),mat(0x795238));cabin.position.set(-.9,1.25,0);boat.add(cabin);for(const x of [-1.55,-.25]){const win=new THREE.Mesh(new THREE.PlaneGeometry(.48,.48),new THREE.MeshBasicMaterial({color:0xffb65e}));win.position.set(x,1.35,.77);boat.add(win)}const mast=new THREE.Mesh(new THREE.CylinderGeometry(.055,.075,5,12),gold);mast.position.set(1.7,2.7,0);boat.add(mast);const sail=new THREE.Mesh(new THREE.PlaneGeometry(2.2,2.2),new THREE.MeshStandardMaterial({color:0xd7c5a2,side:THREE.DoubleSide,roughness:1}));sail.position.set(2.3,3.2,0);boat.add(sail);const lamp=new THREE.PointLight(0xffa34f,5,13);lamp.position.set(-1,1.7,0);boat.add(lamp);
+// A richer 3D Lingnan waterfront: arcade facades, balconies, tiled roofs and warm windows.
+const landmarks=[];
+const plaster=mat(0xb79b79,.92),cream=mat(0xd6c09a,.86),tile=mat(0x252b31,.88),windowGlow=new THREE.MeshStandardMaterial({color:0xffc477,emissive:0xff8b35,emissiveIntensity:1.25,roughness:.5}),glass=mat(0x273b43,.3,.18);
+function arcade(x,z,w=7,h=8){
+ const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+ const body=new THREE.Mesh(new THREE.BoxGeometry(w,h,3.2),plaster);body.position.y=h/2;body.castShadow=true;body.receiveShadow=true;g.add(body);
+ const base=new THREE.Mesh(new THREE.BoxGeometry(w+.25,.35,3.5),stone);base.position.y=.3;g.add(base);
+ // Deep ground-floor shopfront and upper windows
+ for(let i=0;i<3;i++){
+  const xx=-w/2+1.25+i*(w-2.5)/2;
+  const pil=new THREE.Mesh(new THREE.BoxGeometry(.22,3.2,.35),cream);pil.position.set(xx,1.95,1.72);g.add(pil);
+  const door=new THREE.Mesh(new THREE.BoxGeometry(1.25,2.5,.12),wood);door.position.set(xx+.55,1.65,1.68);g.add(door);
+  const lit=new THREE.Mesh(new THREE.PlaneGeometry(.78,1.35),windowGlow);lit.position.set(xx+.55,1.85,1.755);g.add(lit);
+  const upper=new THREE.Mesh(new THREE.PlaneGeometry(1.12,1.35),glass);upper.position.set(xx+.15,5.25,1.66);g.add(upper);
+  const glow=new THREE.Mesh(new THREE.PlaneGeometry(.78,1.02),windowGlow);glow.position.set(xx+.15,5.25,1.69);g.add(glow);
+  const sill=new THREE.Mesh(new THREE.BoxGeometry(1.45,.16,.65),cream);sill.position.set(xx+.15,4.48,1.85);g.add(sill);
+ }
+ // Arcade canopy and a gently sloped tiled roof
+ const canopy=new THREE.Mesh(new THREE.BoxGeometry(w+.7,.32,4.2),wood);canopy.position.set(0,3.55,1.9);g.add(canopy);
+ const roof=new THREE.Mesh(new THREE.BoxGeometry(w+1.1,.35,4.1),tile);roof.position.set(0,h+.1,0);roof.rotation.x=-.08;roof.castShadow=true;g.add(roof);
+ const ridge=new THREE.Mesh(new THREE.BoxGeometry(w+1.25,.22,.28),gold);ridge.position.set(0,h+.32,-.05);g.add(ridge);
+ // Balcony rail and brackets
+ const balcony=new THREE.Mesh(new THREE.BoxGeometry(w-.3,.13,.72),wood);balcony.position.set(0,4.25,2.05);g.add(balcony);
+ for(let bx=-w/2+.35;bx<w/2;bx+=.65){const bal=new THREE.Mesh(new THREE.BoxGeometry(.07,.65,.07),gold);bal.position.set(bx,4.58,2.35);g.add(bal)}
+ const rail=new THREE.Mesh(new THREE.BoxGeometry(w-.3,.09,.08),gold);rail.position.set(0,4.9,2.35);g.add(rail);
+ const hit=new THREE.Mesh(new THREE.BoxGeometry(w,h+1,4.5),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));hit.position.y=h/2;hit.userData.info={t:'岭南骑楼街',e:'LINGNAN ARCADE STREET',c:'骑楼连廊遮风避雨，老街的灯火与新春装饰把海港夜色连成一片。'};g.add(hit);landmarks.push(hit);
+ return g;
+}
+arcade(18,-8,8,8.5);arcade(26,-15,8,7.5);arcade(12,-19,7,7);
+// Stone steps and warm street lamps along the quay
+for(let i=0;i<5;i++){
+ const x=7+i*4.5,z=-3-i*3.2;
+ const post=new THREE.Mesh(new THREE.CylinderGeometry(.09,.14,3.8,10),wood);post.position.set(x,1.9,z);scene.add(post);
+ const hood=new THREE.Mesh(new THREE.ConeGeometry(.48,.42,8),gold);hood.position.set(x,3.95,z);scene.add(hood);
+ const bulb=new THREE.PointLight(0xffb36b,3.2,9);bulb.position.set(x,3.45,z);scene.add(bulb);
+}
+// Additional small fishing boats to give the harbor a layered sense of scale
+function smallBoat(x,z,scale=1){const b=new THREE.Group();b.position.set(x,-.35,z);b.scale.setScalar(scale);scene.add(b);
+ const h=new THREE.Mesh(new THREE.ConeGeometry(1.05,5.2,5),wood);h.rotation.z=Math.PI/2;h.scale.set(.55,.7,1);h.position.y=.12;b.add(h);
+ const deck=new THREE.Mesh(new THREE.BoxGeometry(4.2,.16,1.35),red);deck.position.y=.55;b.add(deck);
+ const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.25,.95,1.1),mat(0x765139));cabin.position.set(-.65,1.05,0);b.add(cabin);
+ const glow=new THREE.PointLight(0xffa34e,2.8,8);glow.position.set(-.6,1.25,0);b.add(glow);return b;}
+const boat2=smallBoat(4,15,.78),boat3=smallBoat(17,20,.62);
+
 // Lanterns as clickable 3D objects
 const lanterns=[];function lantern(x,y,z,s=.7){const g=new THREE.Group();g.position.set(x,y,z);const body=new THREE.Mesh(new THREE.SphereGeometry(s,24,20),new THREE.MeshStandardMaterial({color:0xa92b22,roughness:.45,emissive:0x5b0c07,emissiveIntensity:.35}));body.scale.y=1.25;g.add(body);for(const yy of [-.9,.9]){const cap=new THREE.Mesh(new THREE.CylinderGeometry(s*.48,s*.48,.14,20),gold);cap.position.y=yy*s;g.add(cap)}const tassel=new THREE.Mesh(new THREE.CylinderGeometry(.025,.01,s*.7,8),gold);tassel.position.y=-1.5*s;g.add(tassel);const light=new THREE.PointLight(0xff8844,7,15);g.add(light);g.userData={light,phase:Math.random()*6,info:{t:'灯火映归途',e:'LANTERNS BY THE HARBOR',c:'一盏盏红灯笼点亮海边街巷，照亮回家的路。'}};scene.add(g);lanterns.push(g);return g}
 lantern(-19,5,2,.72);lantern(-14,7,1,.62);lantern(17,6,1,.7);lantern(22,4,0,.58);lantern(7,10,-3,.55);
@@ -38,12 +82,12 @@ lantern(-19,5,2,.72);lantern(-14,7,1,.62);lantern(17,6,1,.7);lantern(22,4,0,.58)
 const count=450,arr=new Float32Array(count*3);for(let i=0;i<count;i++){arr[i*3]=(Math.random()-.5)*54;arr[i*3+1]=Math.random()*17;arr[i*3+2]=(Math.random()-.5)*28+4}const dustGeo=new THREE.BufferGeometry();dustGeo.setAttribute('position',new THREE.BufferAttribute(arr,3));const dust=new THREE.Points(dustGeo,new THREE.PointsMaterial({color:0xffd99b,size:.075,transparent:true,opacity:.7}));scene.add(dust);
 // Small distant fireworks in 3D
 const bursts=[];function firework(){const g=new THREE.Group();g.position.set((Math.random()-.5)*36,12+Math.random()*10,-24-Math.random()*7);const pts=[];for(let i=0;i<95;i++){const a=Math.random()*Math.PI*2,b=Math.acos(2*Math.random()-1),r=1.5+Math.random()*3.5;pts.push(Math.sin(b)*Math.cos(a)*r,Math.cos(b)*r,Math.sin(b)*Math.sin(a)*r)}const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));const p=new THREE.Points(geo,new THREE.PointsMaterial({color:Math.random()>.5?0xffca78:0xff8c68,size:.1,transparent:true,blending:THREE.AdditiveBlending}));g.add(p);scene.add(g);bursts.push({g,life:1})}
-const clickable=[...lanterns];const ray=new THREE.Raycaster(),mouse=new THREE.Vector2();renderer.domElement.addEventListener('click',e=>{mouse.set(e.clientX/innerWidth*2-1,-e.clientY/innerHeight*2+1);ray.setFromCamera(mouse,camera);const hit=ray.intersectObjects(clickable,true)[0];if(hit){const info=hit.object.parent.userData.info||hit.object.parent.parent?.userData.info;show(info||{t:'汕尾 · 山海年味',e:'SHANWEI · HOMETOWN',c:'海风、渔火与热闹年俗交织在一起。'})}});
+const clickable=[...lanterns,...landmarks];const ray=new THREE.Raycaster(),mouse=new THREE.Vector2();renderer.domElement.addEventListener('click',e=>{mouse.set(e.clientX/innerWidth*2-1,-e.clientY/innerHeight*2+1);ray.setFromCamera(mouse,camera);const hit=ray.intersectObjects(clickable,true)[0];if(hit){const info=hit.object.userData.info||hit.object.parent.userData.info||hit.object.parent.parent?.userData.info;show(info||{t:'汕尾 · 山海年味',e:'SHANWEI · HOMETOWN',c:'海风、渔火与热闹年俗交织在一起。'})}});
 function show(v){document.querySelector('#ptitle').textContent=v.t;document.querySelector('#en').textContent=v.e;document.querySelector('#copy').textContent=v.c;document.querySelector('#panel').classList.add('show')}
 document.querySelector('#tips').onclick=()=>show({t:'自由探索指南',e:'EXPLORE THE SCENE',c:'拖动鼠标环顾场景，滚轮缩放。按住 W、A、S、D 可缓慢移动镜头；点击前景红灯笼查看介绍。'});
 let started=false;document.querySelector('#enter').onclick=()=>{started=true;document.querySelector('#intro').classList.add('hide');document.querySelector('#back').style.display='block';document.querySelector('#label').classList.add('show');controls.autoRotate=true;controls.autoRotateSpeed=.18;show({t:'汕尾 · 山海年味',e:'SHANWEI · HOMETOWN',c:'海风、渔火与热闹年俗交织在一起。拖动鼠标，慢慢环顾这片新春海湾。'})};document.querySelector('#back').onclick=()=>{started=false;document.querySelector('#intro').classList.remove('hide');document.querySelector('#back').style.display='none';document.querySelector('#label').classList.remove('show');document.querySelector('#panel').classList.remove('show');controls.autoRotate=false;camera.position.set(0,8,27);controls.target.set(0,7,-28)};
 // WASD camera movement
 const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true});addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
-let t=0,fw=0;function animate(){requestAnimationFrame(animate);t+=.012;waterMat.uniforms.time.value=t;controls.update();lanterns.forEach(l=>{l.rotation.z=Math.sin(t+l.userData.phase)*.025;l.userData.light.intensity=6.5+Math.sin(t*2+l.userData.phase)*1.2});boat.position.y=-.15+Math.sin(t*.8)*.09;boat.rotation.z=Math.sin(t*.7)*.012;const pos=dust.geometry.attributes.position;for(let i=0;i<count;i++){pos.array[i*3+1]+=.006;if(pos.array[i*3+1]>19)pos.array[i*3+1]=.5}pos.needsUpdate=true;if(started){const forward=new THREE.Vector3();camera.getWorldDirection(forward);forward.y=0;forward.normalize();const right=new THREE.Vector3().crossVectors(forward,camera.up).normalize();const speed=.12;if(keys.w||keys.arrowup){camera.position.addScaledVector(forward,speed);controls.target.addScaledVector(forward,speed)}if(keys.s||keys.arrowdown){camera.position.addScaledVector(forward,-speed);controls.target.addScaledVector(forward,-speed)}if(keys.a||keys.arrowleft){camera.position.addScaledVector(right,-speed);controls.target.addScaledVector(right,-speed)}if(keys.d||keys.arrowright){camera.position.addScaledVector(right,speed);controls.target.addScaledVector(right,speed)}}fw++;if(fw%260===0)firework();for(let i=bursts.length-1;i>=0;i--){const b=bursts[i];b.life-=.012;b.g.children[0].material.opacity=Math.max(0,b.life);b.g.scale.setScalar(1+(1-b.life)*.3);if(b.life<=0){scene.remove(b.g);b.g.children[0].geometry.dispose();b.g.children[0].material.dispose();bursts.splice(i,1)}}renderer.render(scene,camera)}animate();
+let t=0,fw=0;function animate(){requestAnimationFrame(animate);t+=.012;waterMat.uniforms.time.value=t;controls.update();lanterns.forEach(l=>{l.rotation.z=Math.sin(t+l.userData.phase)*.025;l.userData.light.intensity=6.5+Math.sin(t*2+l.userData.phase)*1.2});boat.position.y=-.15+Math.sin(t*.8)*.09;boat.rotation.z=Math.sin(t*.7)*.012;boat2.position.y=-.35+Math.sin(t*.72+1)*.07;boat3.position.y=-.35+Math.sin(t*.63+2)*.06;const pos=dust.geometry.attributes.position;for(let i=0;i<count;i++){pos.array[i*3+1]+=.006;if(pos.array[i*3+1]>19)pos.array[i*3+1]=.5}pos.needsUpdate=true;if(started){const forward=new THREE.Vector3();camera.getWorldDirection(forward);forward.y=0;forward.normalize();const right=new THREE.Vector3().crossVectors(forward,camera.up).normalize();const speed=.12;if(keys.w||keys.arrowup){camera.position.addScaledVector(forward,speed);controls.target.addScaledVector(forward,speed)}if(keys.s||keys.arrowdown){camera.position.addScaledVector(forward,-speed);controls.target.addScaledVector(forward,-speed)}if(keys.a||keys.arrowleft){camera.position.addScaledVector(right,-speed);controls.target.addScaledVector(right,-speed)}if(keys.d||keys.arrowright){camera.position.addScaledVector(right,speed);controls.target.addScaledVector(right,speed)}}fw++;if(fw%260===0)firework();for(let i=bursts.length-1;i>=0;i--){const b=bursts[i];b.life-=.012;b.g.children[0].material.opacity=Math.max(0,b.life);b.g.scale.setScalar(1+(1-b.life)*.3);if(b.life<=0){scene.remove(b.g);b.g.children[0].geometry.dispose();b.g.children[0].material.dispose();bursts.splice(i,1)}}renderer.render(scene,camera)}animate();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 </script></body></html>
